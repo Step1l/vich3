@@ -1,23 +1,17 @@
 import math
 import sys
 
-# Импорт функций интегрирования (предполагается, что файлы лежат рядом)
-try:
-    from leftrec import leftrec
-    from midlerec import midlerec
-    from rightrec import rightrec
-    from trapezoid import trapezoid
-    from simpson import simpson
-    from runge import runge
-except ImportError as e:
-    print(f"Ошибка импорта модулей: {e}")
-    print("Убедитесь, что все файлы методов (leftrec.py, midlerec.py, ...) находятся рядом с main.py")
-    sys.exit(1)
 
 
-# ==================================================
-# Набор из 5 функций на выбор пользователя
-# ==================================================
+from leftrec import leftrec
+from midlerec import midlerec
+from rightrec import rightrec
+from trapezoid import trapezoid
+from simpson import simpson
+from runge import runge
+
+
+
 FUNCTIONS = {
     1: ("f(x) = sin(x)", lambda x: math.sin(x)),
     2: ("f(x) = cos(x)", lambda x: math.cos(x)),
@@ -27,17 +21,11 @@ FUNCTIONS = {
 }
 
 
-# ==================================================
-# Вспомогательные функции безопасного ввода
-# ==================================================
+
 def input_float(prompt):
-    """
-    Запрашивает вещественное число.
-    Поддерживает как точку, так и запятую в качестве десятичного разделителя.
-    """
+
     while True:
         s = input(prompt).strip()
-        # Заменяем запятую на точку, чтобы float() понял число
         s = s.replace(',', '.')
         try:
             return float(s)
@@ -46,7 +34,7 @@ def input_float(prompt):
 
 
 def input_positive_float(prompt):
-    """Запрашивает положительное вещественное число."""
+
     while True:
         value = input_float(prompt)
         if value > 0:
@@ -55,7 +43,7 @@ def input_positive_float(prompt):
 
 
 def input_interval():
-    """Запрашивает a и b, гарантирует a < b."""
+
     while True:
         a = input_float("Введите нижний предел интегрирования a: ")
         b = input_float("Введите верхний предел интегрирования b: ")
@@ -69,7 +57,7 @@ def input_interval():
 
 
 def choose_function():
-    """Выводит меню функций и возвращает выбранную функцию (callable)."""
+
     print("\nДоступные подынтегральные функции:")
     for key, (desc, _) in FUNCTIONS.items():
         print(f"  {key}. {desc}")
@@ -92,11 +80,10 @@ def choose_function():
 
 
 def choose_method():
-    """Выводит меню методов и возвращает (функция_метода, k)."""
     methods = {
-        1: ("Метод левых прямоугольников", leftrec, 2),
+        1: ("Метод левых прямоугольников", leftrec, 1),
         2: ("Метод средних прямоугольников", midlerec, 2),
-        3: ("Метод правых прямоугольников", rightrec, 2),
+        3: ("Метод правых прямоугольников", rightrec, 1),
         4: ("Метод трапеций", trapezoid, 2),
         5: ("Метод Симпсона", simpson, 4),
     }
@@ -122,41 +109,39 @@ def choose_method():
             print("Ошибка: введите целое число.")
 
 
-# ==================================================
-# Основной цикл приложения
-# ==================================================
+
 def main():
     print("=" * 50)
     print("Программа вычисления определённого интеграла")
     print("с автоматическим подбором шага (правило Рунге)")
     print("=" * 50)
 
-    # 1. Выбор функции
+
     f = choose_function()
 
-    # 2. Выбор метода интегрирования
+
     method_func, k = choose_method()
 
-    # 3. Ввод границ
+
     a, b = input_interval()
 
-    # 4. Ввод точности
+
     eps = input_positive_float("Введите требуемую точность eps (например, 0.001): ")
 
     print("\nВыполняется вычисление интеграла...")
     try:
-        result, n = runge(method_func, f, a, b, eps, k)
+        result, n,i0 = runge(method_func, f, a, b, eps, k)
         print("\n" + "-" * 40)
         print(f"Результат интегрирования: I = {result:.12f}")
         print(f"Заданная точность eps = {eps}")
         print(f"Конечное число разбиений n = {n}")
+        print(f"Проверка рюнге: {(abs(i0-result)/(2**k-1))} < {eps} = eps")
         print("-" * 40)
     except Exception as e:
         print(f"\nОшибка при вычислении: {e}")
         print("Возможно, метод не сошёлся за допустимое число итераций.")
         print("Попробуйте увеличить точность или выбрать другой метод.")
 
-    # 5. Предложение повторить
     again = input("\nХотите вычислить ещё один интеграл? (да/нет): ").strip().lower()
     if again in ("да", "д", "yes", "y"):
         main()
